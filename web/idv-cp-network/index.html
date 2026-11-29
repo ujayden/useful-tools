@@ -8,14 +8,14 @@
   <link rel="canonical" href="https://tools.ujayden.com/web/idv-cp-network" />
 
   <!-- SEO / 分享摘要 -->
-  <meta name="description" content="第五人格非官方 CP 關係圖：37 個角色、42 條配對、13 條跨界連線。E − V + 1 = 6，本圖有 6 個獨立迴圈——三角戀已經擋不住了。" />
+  <meta name="description" content="第五人格非官方 CP 關係圖，探索角色之間的配對與性別互動。" />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph（純文字分享卡片，不帶圖片） -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Web Tools Directory" />
+  <meta property="og:site_name" content="網頁工具目錄" />
   <meta property="og:title" content="第五人格・多元 CP 關係網" />
-  <meta property="og:description" content="37 個角色、42 條配對、13 條跨界連線。E − V + 1 = 6，本圖有 6 個獨立迴圈——三角戀已經擋不住了。" />
+  <meta property="og:description" content="第五人格非官方 CP 關係圖，探索角色之間的配對與性別互動。" />
   <meta property="og:url" content="https://tools.ujayden.com/web/idv-cp-network" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:locale:alternate" content="zh_HK" />
@@ -23,7 +23,7 @@
   <!-- X / Twitter（summary = 純文字卡片） -->
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="第五人格・多元 CP 關係網" />
-  <meta name="twitter:description" content="37 個角色、42 條配對、13 條跨界連線。E − V + 1 = 6，本圖有 6 個獨立迴圈——三角戀已經擋不住了。" />
+  <meta name="twitter:description" content="第五人格非官方 CP 關係圖，探索角色之間的配對與性別互動。" />
 
   <style>
     :root {
@@ -41,14 +41,17 @@
       --chart-grid: #1a1a1e;
       --chart-edge: #34343b;
       --chart-edge-active: #e4e4e7;
-      --chart-edge-cross: #8c2233;
-      --chart-edge-cross-active: #fb7185;
-      --chart-survivor-fill: #0f2431;
-      --chart-survivor-stroke: #2f7fa8;
-      --chart-survivor-ink: #c3e6f8;
-      --chart-hunter-fill: #2b1d11;
-      --chart-hunter-stroke: #a8703a;
-      --chart-hunter-ink: #f6d5ae;
+      --chart-edge-different: #8c2233;
+      --chart-edge-different-active: #fb7185;
+      --chart-male-fill: #0f2431;
+      --chart-male-stroke: #2f7fa8;
+      --chart-male-ink: #c3e6f8;
+      --chart-female-fill: #2b1d11;
+      --chart-female-stroke: #a8703a;
+      --chart-female-ink: #f6d5ae;
+      --chart-unknown-fill: #242429;
+      --chart-unknown-stroke: #777783;
+      --chart-unknown-ink: #dddddf;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
@@ -87,29 +90,48 @@
     .zoom-ctrl .zoom-icon { width:16px; height:16px; display:block; }
     .zoom-ctrl button:focus-visible { outline:2px solid rgba(255,255,255,.6); outline-offset:2px; }
     .edge { fill:none; stroke:var(--chart-edge); stroke-width:1.8; opacity:.9; transition:opacity .2s, stroke-width .2s, stroke .2s; }
-    .edge.cross { stroke-dasharray:6 6; stroke:var(--chart-edge-cross); }
+    .edge.different-gender { stroke-dasharray:6 6; stroke:var(--chart-edge-different); }
     .edge.dim { opacity:.12; }
     .edge.focus { opacity:1; stroke-width:3.2; stroke:var(--chart-edge-active); }
-    .edge.cross.focus { stroke:var(--chart-edge-cross-active); }
+    .edge.different-gender.focus { stroke:var(--chart-edge-different-active); }
     .node { cursor:grab; }
     .node:active { cursor:grabbing; }
     .node circle { stroke-width:1.5; filter:drop-shadow(0 3px 7px rgba(0,0,0,.35)); transition:stroke-width .15s, opacity .15s; }
     .node text { font-size:12px; font-weight:700; text-anchor:middle; dominant-baseline:middle; pointer-events:none; paint-order:stroke; stroke:var(--chart-surface); stroke-width:3px; stroke-linejoin:round; }
-    .node.survivor circle { fill:var(--chart-survivor-fill); stroke:var(--chart-survivor-stroke); }
-    .node.survivor text { fill:var(--chart-survivor-ink); }
-    .node.hunter circle { fill:var(--chart-hunter-fill); stroke:var(--chart-hunter-stroke); }
-    .node.hunter text { fill:var(--chart-hunter-ink); }
+    .node.male circle { fill:var(--chart-male-fill); stroke:var(--chart-male-stroke); }
+    .node.male text { fill:var(--chart-male-ink); }
+    .node.female circle { fill:var(--chart-female-fill); stroke:var(--chart-female-stroke); }
+    .node.female text { fill:var(--chart-female-ink); }
+    .node.unknown circle { fill:var(--chart-unknown-fill); stroke:var(--chart-unknown-stroke); }
+    .node.unknown text { fill:var(--chart-unknown-ink); }
     .node.dim { opacity:.2; }
     .node.selected circle { stroke:#fafafa; stroke-width:3; }
     .node.selected text { fill:#fafafa; }
-    .legend { position:absolute; left:14px; bottom:12px; display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; padding:9px 12px; border:1px solid var(--border); border-radius:6px; background:rgba(20,20,22,.9); backdrop-filter:blur(8px); }
+    .legend { position:absolute; left:14px; right:14px; bottom:12px; z-index:2; display:flex; max-width:calc(100% - 28px); align-items:center; flex-wrap:wrap; gap:8px 14px; padding:9px 12px; border:1px solid var(--border); border-radius:6px; background:rgba(20,20,22,.9); backdrop-filter:blur(8px); }
+    .legend[hidden] { display:none; }
     .legend-item { display:flex; gap:7px; align-items:center; color:#c0c0c6; font-size:10px; }
-    .legend-dot { width:11px; height:11px; border-radius:999px; border:1.5px solid var(--chart-survivor-stroke); background:var(--chart-survivor-fill); flex:none; }
-    .legend-dot.hunter { border-color:var(--chart-hunter-stroke); background:var(--chart-hunter-fill); }
+    .legend-dot { width:11px; height:11px; border-radius:999px; border:1.5px solid var(--chart-male-stroke); background:var(--chart-male-fill); flex:none; }
+    .legend-dot.female { border-color:var(--chart-female-stroke); background:var(--chart-female-fill); }
+    .legend-dot.unknown { border-color:var(--chart-unknown-stroke); background:var(--chart-unknown-fill); }
     .sample { width:26px; height:0; border-top:2px solid var(--chart-edge-active); }
-    .sample.dash { border-top-style:dashed; border-color:var(--chart-edge-cross-active); }
+    .sample.dash { border-top-style:dashed; border-color:var(--chart-edge-different-active); }
     .tree-note { border-top:1px solid var(--border); margin:0; padding:10px 14px; font-size:11px; line-height:1.65; color:#9d9da5; }
     .tree-note b { color:#e4e4e9; }
+    .disclaimer { width:min(520px, calc(100vw - 28px)); max-width:none; padding:24px; border:1px solid var(--border); border-radius:12px; background:#1b1b1e; color:var(--text); box-shadow:0 24px 80px rgba(0,0,0,.55); }
+    .disclaimer::backdrop { background:rgba(0,0,0,.72); backdrop-filter:blur(3px); }
+    .disclaimer h2 { margin:0 0 8px; font-size:22px; }
+    .disclaimer-intro { margin:0 0 14px; color:#c6c6cd; font-size:13px; }
+    .disclaimer-list { margin:0; padding-left:20px; color:#c6c6cd; font-size:13px; line-height:1.7; }
+    .disclaimer-list li+li { margin-top:8px; }
+    .disclaimer-checkbox { display:flex; align-items:center; gap:9px; margin:18px 0; color:#e2e2e7; font-size:12px; cursor:pointer; }
+    .disclaimer-checkbox input { flex:0 0 auto; width:auto; padding:0; margin:0; accent-color:#d6d6db; }
+    .disclaimer-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+    .disclaimer-actions .accept { color:#111114; background:#d6d6db; border-color:#d6d6db; font-weight:800; }
+    .disclaimer-actions .accept:hover { background:#eeeef0; }
+    @media (max-width: 560px) {
+      .disclaimer { padding:20px; }
+      .disclaimer-actions button { flex:1; }
+    }
     .side-col { display:flex; flex-direction:column; gap:16px; min-width:0; }
     .side-card { padding:18px; min-width:0; width:100%; overflow:hidden; }
     .side-card h2 { margin:0 0 6px; font-size:16px; }
@@ -118,8 +140,9 @@
     .detail { padding:13px; border:1px solid var(--border); border-radius:8px; background:rgba(17,17,19,.65); margin-bottom:16px; }
     .detail .label { color:#a9a9b1; font-size:10px; letter-spacing:.12em; font-weight:800; }
     .detail strong { display:block; font-size:17px; margin:7px 0 5px; }
-    .camp-pill { display:inline-block; border:1px solid var(--chart-survivor-stroke); border-radius:4px; padding:0 6px; font-size:10px; line-height:1.7; color:var(--chart-survivor-ink); background:var(--chart-survivor-fill); }
-    .camp-pill.hunter { border-color:var(--chart-hunter-stroke); color:var(--chart-hunter-ink); background:var(--chart-hunter-fill); }
+    .gender-pill { display:inline-block; border:1px solid var(--chart-male-stroke); border-radius:4px; padding:0 6px; font-size:10px; line-height:1.7; color:var(--chart-male-ink); background:var(--chart-male-fill); }
+    .gender-pill.female { border-color:var(--chart-female-stroke); color:var(--chart-female-ink); background:var(--chart-female-fill); }
+    .gender-pill.unknown { border-color:var(--chart-unknown-stroke); color:var(--chart-unknown-ink); background:var(--chart-unknown-fill); }
     .quip { margin-top:10px; border-radius:6px; background:rgba(255,255,255,.06); padding:8px 10px; font-size:11.5px; line-height:1.6; color:#c6c6cd; }
     .detail p { margin:0; color:#b9b9c1; font-size:12px; line-height:1.6; }
     .detail p b { color:var(--text); font-weight:700; }
@@ -131,9 +154,10 @@
     .connection:hover, .connection.active { border-color:rgba(255,255,255,.42); background:rgba(58,58,64,.8); color:#ffffff; }
     .connection small { color:#a5a5ad; font-size:10px; }
     .conn-label { display:flex; align-items:center; gap:6px; min-width:0; color:inherit; }
-    .conn-dot { width:7px; height:7px; border-radius:999px; flex:none; border:1px solid var(--chart-survivor-stroke); background:var(--chart-survivor-fill); }
-    .conn-dot.hunter { border-color:var(--chart-hunter-stroke); background:var(--chart-hunter-fill); }
-    .tag-cross { flex:none; border:1px solid rgba(255,255,255,.3); border-radius:4px; padding:0 6px; font-size:9px; line-height:1.6; color:#e2e2e7; }
+    .conn-dot { width:7px; height:7px; border-radius:999px; flex:none; border:1px solid var(--chart-male-stroke); background:var(--chart-male-fill); }
+    .conn-dot.female { border-color:var(--chart-female-stroke); background:var(--chart-female-fill); }
+    .conn-dot.unknown { border-color:var(--chart-unknown-stroke); background:var(--chart-unknown-fill); }
+    .tag-gender { flex:none; border:1px solid rgba(255,255,255,.3); border-radius:4px; padding:0 6px; font-size:9px; line-height:1.6; color:#e2e2e7; }
     .card-toggle { display:flex; align-items:center; gap:8px; width:100%; min-width:0; padding:0; border:0; background:none; color:var(--text); text-align:left; cursor:pointer; }
     .card-toggle:hover { background:none; border-color:transparent; }
     .card-toggle:focus-visible { outline:2px solid rgba(255,255,255,.55); outline-offset:4px; border-radius:4px; }
@@ -169,7 +193,7 @@
       .canvas-wrap { min-height:760px; height:82vh; }
       .side-col { display:flex; flex-direction:column; align-items:stretch; }
       .side-card { width:100%; }
-      .legend { left:8px; bottom:8px; gap:6px 10px; }
+      .legend { left:8px; right:8px; bottom:8px; max-width:calc(100% - 16px); gap:6px 10px; }
       .legend-item { font-size:9px; }
     }
   </style>
@@ -178,14 +202,14 @@
   <div class="shell">
     <header>
       <div>
-        <div class="eyebrow">Identity V · Relationship Universe</div>
+        <div class="eyebrow">第五人格・角色關係宇宙</div>
         <h1>第五人格・多元 CP 關係網</h1>
         <p class="subtitle">紅線牽不完，角色只是剛好都認識彼此。<br>一張圖看清楚這個宇宙究竟有多「多元」。</p>
       </div>
       <div class="stats" aria-label="網絡統計">
-        <div class="stat"><b id="nodeCount">—</b><span>角色 Nodes</span></div>
-        <div class="stat"><b id="edgeCount">—</b><span>配對 Edges</span></div>
-        <div class="stat"><b id="crossCount">—</b><span>跨陣營 Edges</span></div>
+        <div class="stat"><b id="nodeCount">—</b><span>角色數</span></div>
+        <div class="stat"><b id="edgeCount">—</b><span>配對數</span></div>
+        <div class="stat"><b id="sameGenderCount">—</b><span>同性別配對</span></div>
         <div class="stat"><b id="maxDegree">—</b><span>最多連線</span></div>
       </div>
     </header>
@@ -206,14 +230,18 @@
           <svg id="graph" role="img" aria-label="第五人格角色 CP 關係網絡圖">
             <g id="viewport"><g id="edges"></g><g id="nodes"></g></g>
           </svg>
-          <div class="legend" aria-label="圖例">
-            <div class="legend-item"><span class="legend-dot"></span>求生者</div>
-            <div class="legend-item"><span class="legend-dot hunter"></span>監管者</div>
-            <div class="legend-item"><span class="sample"></span>同陣營</div>
-            <div class="legend-item"><span class="sample dash"></span>跨陣營（跨界）</div>
+          <div class="legend" id="legend" aria-label="圖例">
+            <div class="legend-item"><span class="legend-dot"></span>男性</div>
+            <div class="legend-item"><span class="legend-dot female"></span>女性</div>
+            <div class="legend-item"><span class="legend-dot unknown"></span>未知</div>
+            <div class="legend-item"><span class="sample"></span>同性別（含未知）</div>
+            <div class="legend-item"><span class="sample dash"></span>不同性別</div>
             <div class="legend-item">圓圈大小＝連線數</div>
           </div>
           <div class="zoom-ctrl" role="group" aria-label="畫布縮放與平移">
+            <button id="legendToggle" type="button" aria-expanded="true" aria-controls="legend" aria-label="隱藏圖例" title="隱藏圖例">
+              <svg class="zoom-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+            </button>
             <button id="zoomIn" type="button" aria-label="放大圖表" title="放大">＋</button>
             <button id="zoomOut" type="button" aria-label="縮小圖表" title="縮小">－</button>
             <button id="zoomFit" type="button" aria-label="將整張圖縮放至適合畫面" title="適合畫面">
@@ -228,9 +256,8 @@
         <section class="side-card">
           <h2>關係檢視器</h2>
           <p class="side-intro">選擇任意角色，查看與他／她相連的所有角色。網絡是無方向關係，沒有主 CP 或副 CP 之分。</p>
-          <p class="side-note">註：小丑（監管者）與哭泣小丑（求生者）為同一人，本圖統一按監管者身分計算陣營與跨界線。</p>
           <div class="detail" id="detail">
-            <div class="label">CURRENT SELECTION</div>
+            <div class="label">目前選取</div>
             <strong>全員大亂鬥</strong>
             <p>點擊圖中的任意角色，這裡便會列出他的關係網。</p>
           </div>
@@ -241,7 +268,7 @@
         <section class="side-card" aria-label="連線數排行">
           <button class="card-toggle" id="rankingToggle" type="button" aria-expanded="true" aria-controls="rankingBody">
             <span class="card-name">連線數排行</span>
-            <span class="card-meta">3 條以上 · <b id="rankCount">—</b></span>
+            <span class="card-meta">4 條以上 · <b id="rankCount">—</b></span>
             <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="card-body" id="rankingBody">
@@ -253,12 +280,29 @@
     </main>
     <div class="footer">
       <span>本圖為非官方二創，不代表本人立場，亦與網易及《第五人格》官方無關。</span>
-      <span>Every node has a story. Every story has another ship.</span>
+      <span>每個角色都有故事，每個故事都牽起另一段 CP。</span>
     </div>
   </div>
+  <dialog class="disclaimer" id="disclaimer" aria-labelledby="disclaimerTitle" aria-describedby="disclaimerIntro">
+    <h2 id="disclaimerTitle">在你繼續之前……</h2>
+    <p class="disclaimer-intro" id="disclaimerIntro">請先確認你已了解以下事項：</p>
+    <ul class="disclaimer-list">
+      <li>本圖為非官方二創，與網易及《第五人格》官方無關。</li>
+      <li>本圖 CP 清單資料蒐集自不同論壇及AI。</li>
+      <li>你了解清單中可能包含有爭議的 CP 配對；相關內容不代表本人立場。</li>
+    </ul>
+    <label class="disclaimer-checkbox">
+      <input id="skipDisclaimer" type="checkbox" checked />
+      不再提醒我
+    </label>
+    <div class="disclaimer-actions">
+      <button id="declineDisclaimer" type="button">不同意並返回</button>
+      <button class="accept" id="acceptDisclaimer" type="button" autofocus>確定</button>
+    </div>
+  </dialog>
   <script>
   (() => {
-    // Each pair is an undirected relationship. Slash-separated names were expanded into separate edges.
+    // Each pair is undirected; slashes in a character name join aliases for one node.
     const pairs = [
       ["傑克", "園丁"], ["傑克", "傭兵"],
       ["騎士", "火災調查員"], ["騎士", "畫家"], ["騎士", "鬥牛士"],
@@ -268,17 +312,33 @@
       ["園丁", "病患"], ["病患", "心理學家"], ["病患", "機械師"],
       ["畫家", "郵差"], ["隱士", "囚徒"], ["囚徒", "畫家"], ["機械師", "囚徒"],
       ["入殮師", "郵差"], ["入殮師", "調香師"], ["入殮師", "攝影師"],
-      ["小說家", "記者"], ["小說家", "勘探員"], ["小說家", "作曲家"],
+      ["小說家", "記者"], ["小說家", "勘探員/愚人金"], ["小說家", "作曲家"],
       ["昆蟲學者", "記者"],
-      // 追加：與主網絡相連的配對。紅蝶、慈善家、氣象學家、弓箭手等孤立配對因未接上主網絡而暫不收錄。
+      // 追加：與主網絡相連的配對。
       ["傑克", "醫生"], ["園丁", "醫生"], ["傭兵", "醫生"], ["傭兵", "園丁"],
       ["黃衣之主", "祭司"],
       ["宿傘之魂", "入殮師"],
-      ["孽蜥", "勘探員"], ["勘探員", "作曲家"], ["勘探員", "雜技演員"],
+      ["孽蜥/教授", "勘探員/愚人金"], ["勘探員/愚人金", "作曲家"], ["勘探員/愚人金", "雜技演員/喧囂"],
       ["守墓人", "囚徒"],
       ["小說家", "出版編輯"],
-      ["小丑", "前鋒"],
-      ["雜技演員", "舞女"], ["小丑", "舞女"], ["雜技演員", "小丑"], ["蜘蛛", "雜技演員"]
+      ["小丑/哭泣小丑", "前鋒"],
+      ["雜技演員/喧囂", "舞女"], ["小丑/哭泣小丑", "舞女"], ["雜技演員/喧囂", "小丑/哭泣小丑"], ["蜘蛛", "雜技演員/喧囂"],
+      // 追加配對；重複反向配對只保留一條無方向連線。
+      ["守夜人", "宿傘之魂"], ["勘探員/愚人金", "傭兵"], ["傭兵", "囚徒"],
+      ["大副", "牛仔"], ["慈善家", "魔術師"], ["勘探員/愚人金", "昆蟲學者"],
+      ["傑克", "攝影師"], ["入殮師", "囚徒"], ["木偶師", "機械師"], ["先知", "入殮師"],
+      ["小丑/哭泣小丑", "傑克"],
+      ["擊球手", "玩具商"], ["小提琴家", "守墓人"], ["勘探員/愚人金", "囚徒"],
+      ["慈善家", "園丁"], ["先知", "祭司"], ["紅蝶", "盲女"],
+      ["空軍", "調香師"], ["攝影師", "調香師"], ["畫家", "作曲家"],
+      ["前鋒", "擊球手"], ["小提琴家", "作曲家"],
+      ["小丑/哭泣小丑", "醫生"], ["傑克", "蠟像師"],
+      ["牙醫", "台球手"], ["牙醫", "醫生"], ["弓箭手", "氣象學家"],
+      ["紅蝶", "紅夫人"], ["囚徒", "病患"],
+      ["勘探員/愚人金", "守夜人"], ["前鋒", "機械師"],
+      ["慈善家", "律師"], ["蜘蛛", "機械師"],
+      ["廠長", "律師"], ["作曲家", "紅夫人"], ["弓箭手", "作曲家"], ["守夜人", "弓箭手"],
+      ["牛仔", "鬥牛士"]
     ];
 
     const svg = document.getElementById('graph');
@@ -290,37 +350,55 @@
     const detail = document.getElementById('detail');
     const connections = document.getElementById('connections');
     const NS = 'http://www.w3.org/2000/svg';
-    // 陣營資料取自 index.html 的 CHARACTERS；以下八位為監管者，其餘皆為求生者。
-    // 小丑（監管者）與哭泣小丑（求生者）是同一人，本圖統一按監管者計算陣營。
-    const HUNTERS = new Set(['傑克', '黃衣之主', '隱士', '攝影師', '宿傘之魂', '孽蜥', '小丑', '蜘蛛']);
-    const campOf = (name) => (HUNTERS.has(name) ? 'hunter' : 'survivor');
-    const campLabel = (camp) => (camp === 'hunter' ? '監管者' : '求生者');
-    const isCross = (a, b) => campOf(a) !== campOf(b);
-    // 角色評語沿用 index.html 的 quipFor()，依連線數與是否有跨界線給出吐槽。
-    // cross = 與所選角色相連、且跨陣營的線數。
-    function quipFor(deg, cross) {
-      const mixed = cross > 0;
-      if (deg >= 4) return mixed
-        ? `本圖海王：${deg} 條線、${cross} 條跨界，時間管理大師。`
-        : `${deg} 條線全在自家陣營，內銷王，一條都沒漏到對面。`;
-      if (deg === 3) return mixed ? '三線並行又跨界，官方看了都頭痛。' : '三線並行，純同陣營內銷，安全。';
-      if (deg === 2) return mixed ? (cross === deg ? '雙線經營，兩條都在對面，心臟很大顆。' : '雙線經營，一條在對面，請注意安全。') : '雙線經營，產能穩定。';
-      return mixed ? '目前只有一條線，還在對面。這條線很勇。' : '目前只有一條線。不是沒人愛，是資料還沒補。';
+    const GENDER_BY_NAME = new Map([
+      ...['作曲家', '傑克', '傭兵', '先知', '入殮師', '前鋒', '勘探員/愚人金', '台球手', '雜技演員/喧囂', '囚徒', '大副', '孽蜥/教授', '守墓人', '守夜人', '宿傘之魂', '小丑/哭泣小丑', '小提琴家', '小說家', '出版編輯', '廠長', '律師', '慈善家', '擊球手', '攝影師', '木偶師', '火災調查員', '牙醫', '牛仔', '畫家', '病患', '蠟像師', '郵差', '隱士', '騎士', '鬥牛士', '魔術師'].map(name => [name, 'male']),
+      ...['園丁', '弓箭手', '心理學家', '昆蟲學者', '機械師', '氣象學家', '法羅女士', '玩具商', '盲女', '祭司', '空軍', '紅夫人', '紅蝶', '舞女', '蜘蛛', '記者', '調香師', '醫生'].map(name => [name, 'female']),
+      ['黃衣之主', 'unknown']
+    ]);
+    const genderOf = (name) => GENDER_BY_NAME.get(name) ?? 'unknown';
+    const genderLabel = (gender) => ({male: '男性', female: '女性', unknown: '未知'})[gender];
+    const hasUnknownGender = (a, b) => genderOf(a) === 'unknown' || genderOf(b) === 'unknown';
+    const isDifferentGender = (a, b) => !hasUnknownGender(a, b) && genderOf(a) !== genderOf(b);
+    const isSameGender = (a, b) => hasUnknownGender(a, b) || genderOf(a) === genderOf(b);
+    const edgeClass = (a, b) => isDifferentGender(a, b) ? 'edge different-gender' : 'edge';
+    function quipFor(deg, different, unknown) {
+      const descriptors = [];
+      if (different) descriptors.push(`${different} 條不同性別`);
+      if (unknown) descriptors.push(`${unknown} 條性別未知`);
+      const varied = descriptors.length > 0;
+      if (deg >= 4) return varied
+        ? `本圖海王：${deg} 條線（${descriptors.join('、')}），時間管理大師。`
+        : `${deg} 條線全是同性別，內銷王，一條都沒漏。`;
+      if (deg === 3) return varied ? `三線並行，${descriptors.join('、')}，官方看了都頭痛。` : '三線並行，全是同性別，安全。';
+      if (deg === 2) return varied ? `雙線經營，${descriptors.join('、')}，心臟很大顆。` : '雙線經營，產能穩定。';
+      if (different) return '目前只有一條線，雙方性別不同。這條線很勇。';
+      if (unknown) return '目前只有一條線，但有一方的性別未知。';
+      return '目前只有一條線。不是沒人愛，是資料還沒補。';
     }
     const names = [...new Set(pairs.flat())].sort((a,b) => a.localeCompare(b, 'zh-Hant'));
     const degree = Object.fromEntries(names.map(n => [n, pairs.filter(p => p.includes(n)).length]));
     document.getElementById('nodeCount').textContent = names.length;
     document.getElementById('edgeCount').textContent = pairs.length;
-    document.getElementById('crossCount').textContent = pairs.filter(([a,b]) => isCross(a,b)).length;
+    document.getElementById('sameGenderCount').textContent = pairs.filter(([a,b]) => isSameGender(a,b)).length;
     document.getElementById('maxDegree').textContent = Math.max(...Object.values(degree));
     document.getElementById('listCount').textContent = `${pairs.length} 條`;
 
-    // 圖論結構檢查：E − V + 1 = 0 代表這張圖是一棵樹（沒有迴圈）。
-    const cycleRank = pairs.length - names.length + 1;
+    // For an undirected graph, independent cycles = edges - nodes + connected components.
+    const parents = new Map(names.map(name => [name, name]));
+    function findRoot(name) {
+      if (parents.get(name) !== name) parents.set(name, findRoot(parents.get(name)));
+      return parents.get(name);
+    }
+    for (const [a, b] of pairs) {
+      const rootA = findRoot(a), rootB = findRoot(b);
+      if (rootA !== rootB) parents.set(rootA, rootB);
+    }
+    const componentCount = new Set(names.map(findRoot)).size;
+    const cycleRank = pairs.length - names.length + componentCount;
     const treeNote = document.getElementById('treeNote');
     treeNote.innerHTML = cycleRank === 0
-      ? `結構檢查：<b>${names.length}</b> 個節點、<b>${pairs.length}</b> 條邊，E − V + 1 = 0，以圖論來說這是一棵樹，所以本圖暫時沒有三角戀——暫時。`
-      : `結構檢查：<b>${names.length}</b> 個節點、<b>${pairs.length}</b> 條邊，E − V + 1 = <b>${cycleRank}</b>，本圖有 ${cycleRank} 個獨立迴圈——三角戀已經擋不住了。`;
+      ? `結構檢查：<b>${names.length}</b> 個節點、<b>${pairs.length}</b> 條邊、<b>${componentCount}</b> 個連通分量，E − V + C = 0，目前沒有獨立迴圈——暫時。`
+      : `結構檢查：<b>${names.length}</b> 個節點、<b>${pairs.length}</b> 條邊、<b>${componentCount}</b> 個連通分量，E − V + C = <b>${cycleRank}</b>，本圖有 ${cycleRank} 個獨立迴圈——N角戀已經擋不住了。`;
 
     const nodes = new Map();
     const edgeEls = [];
@@ -330,6 +408,21 @@
     let dragging = null;
     let pointerDown = null;
     let dragMoved = false;
+    let nodeList = [];
+    let tickCount = 0;
+    let coolTicks = 0;
+    let settleTicks = 0;
+    let svgRect = null;
+    // Stop the animation loop once total kinetic energy settles below this.
+    const ENERGY_STOP = 0.05;
+    // Only run the O(E²) crossing-avoidance pass while the layout is unfolding.
+    const CROSSING_TICKS = 150;
+    // Frames of full-strength forces before the layout starts cooling down…
+    const HEAT_TICKS = 90;
+    // …and how many frames the cool-down takes, so the layout converges and can stop.
+    const COOL_TICKS = 150;
+    function svgBox() { return svgRect || (svgRect = svg.getBoundingClientRect()); }
+    function refreshSvgBox() { svgRect = svg.getBoundingClientRect(); return svgRect; }
 
     // ---- Pan / zoom state, applied to the #viewport <g> ----
     const MIN_K = 0.6, MAX_K = 4;
@@ -345,12 +438,16 @@
       return e;
     }
     function size() {
-      const r = canvas.getBoundingClientRect();
+      const r = refreshSvgBox();
       width = Math.max(320, r.width); height = Math.max(420, r.height);
       svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     }
     function nodeHalfWidth(name, radius) { return Math.max(radius, name.length*6.4+4); }
     function nodeHalfHeight(radius) { return Math.max(radius, 11); }
+    // Cache the direct node object on each edge so frames avoid Map lookups.
+    function relinkEdges() {
+      for (const e of edgeEls) { e.an = nodes.get(e.a); e.bn = nodes.get(e.b); }
+    }
     function seedNodes() {
       size();
       nodes.clear();
@@ -367,19 +464,22 @@
           vx:0, vy:0, fx:null, fy:null, r: Math.min(25, 16 + degree[name]*1.45)
         });
       });
+      nodeList = [...nodes.values()];
+      tickCount = 0; coolTicks = 0;
     }
     function build() {
       edgeLayer.replaceChildren(); nodeLayer.replaceChildren(); edgeEls.length=0; nodeEls.clear();
       pairs.forEach(([a,b],i) => {
-        const line = el('line', {class: isCross(a,b) ? 'edge cross' : 'edge'});
-        edgeLayer.appendChild(line); edgeEls.push({a,b,el:line});
+        const line = el('line', {class: edgeClass(a,b)});
+        edgeLayer.appendChild(line); edgeEls.push({a,b,el:line,an:null,bn:null});
       });
       names.forEach(name => {
         const n=nodes.get(name);
-        const g=el('g',{class:`node ${campOf(name)}`,'data-name':name});
+        const g=el('g',{class:`node ${genderOf(name)}`,'data-name':name});
         const c=el('circle',{r:n.r});
         const t=el('text',{y:1}); t.textContent=name;
         g.append(c,t); nodeLayer.appendChild(g); nodeEls.set(name,g);
+        n.el = g;
         g.addEventListener('pointerdown', ev => {
           if (ev.pointerType === 'mouse' && ev.button !== 0) return;
           ev.preventDefault();
@@ -390,13 +490,14 @@
         });
         g.addEventListener('click', ev => { ev.stopPropagation(); if (!dragMoved) select(name); });
       });
+      relinkEdges();
       renderList();
       renderRanking();
-      tick();
+      startTick();
     }
     // Screen (client) coordinates → SVG user coordinates, before the viewport transform.
     function clientToSvg(cx, cy) {
-      const rect=svg.getBoundingClientRect();
+      const rect=svgBox();
       return {x:(cx-rect.left)*width/rect.width, y:(cy-rect.top)*height/rect.height};
     }
     // Client coordinates → graph coordinates (undo pan & zoom).
@@ -437,25 +538,15 @@
     function resetView() { view.x=0; view.y=0; view.k=1; applyView(); }
     // Frame every node (and its label) inside the canvas with a little breathing room.
     function fitView() {
-      if (!nodeEls.size) { resetView(); return; }
-      const rect=svg.getBoundingClientRect();
+      if (!nodes.size) { resetView(); return; }
+      const rect=svgBox();
       if (!rect.width || !rect.height) { resetView(); return; }
-      const sx=width/rect.width, sy=height/rect.height;
-      let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
-      for (const g of nodeEls.values()) {
-        const b=g.getBoundingClientRect();
-        if (!b.width && !b.height) continue;
-        // client px → SVG units → graph units (undo live pan/zoom)
-        const x1=((b.left-rect.left)*sx-view.x)/view.k, x2=((b.right-rect.left)*sx-view.x)/view.k;
-        const y1=((b.top-rect.top)*sy-view.y)/view.k,  y2=((b.bottom-rect.top)*sy-view.y)/view.k;
-        if (x1<minX) minX=x1; if (y1<minY) minY=y1;
-        if (x2>maxX) maxX=x2; if (y2>maxY) maxY=y2;
-      }
-      if (!isFinite(minX)) { resetView(); return; }
+      const b=contentBounds();
+      if (!isFinite(b.minX)) { resetView(); return; }
       const pad=viewMargin();
-      const bw=Math.max(1, maxX-minX+pad*2), bh=Math.max(1, maxY-minY+pad*2);
+      const bw=Math.max(1, b.maxX-b.minX+pad*2), bh=Math.max(1, b.maxY-b.minY+pad*2);
       const k=Math.min(MAX_K, Math.max(MIN_K, Math.min(width/bw, height/bh)));
-      const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+      const cx=(b.minX+b.maxX)/2, cy=(b.minY+b.maxY)/2;
       view.k=k; view.x=width/2-k*cx; view.y=height/2-k*cy;
       applyView();
     }
@@ -493,6 +584,7 @@
     }
     svg.addEventListener('pointerdown', ev => {
       if (ev.pointerType==='mouse' && ev.button!==0) return;
+      refreshSvgBox();
       const onNode = ev.target.closest && ev.target.closest('.node');
       if (onNode && activePointers.size===0) return; // the node's own handler drags it
       try { svg.setPointerCapture?.(ev.pointerId); } catch (e) {}
@@ -512,7 +604,7 @@
       activePointers.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
       if (activePointers.size>=2) { updatePinch(); return; }
       if (!panState) return;
-      const rect=svg.getBoundingClientRect();
+      const rect=svgBox();
       const dx=ev.clientX-panState.sx, dy=ev.clientY-panState.sy;
       if (Math.hypot(dx,dy)>4) viewMoved=true;
       view.x=panState.vx+dx*width/rect.width;
@@ -532,6 +624,9 @@
         }
       }
       dragging=null; pointerDown=null;
+      // Resume the physics briefly so the layout reacts to the dropped node.
+      settleTicks=60; coolTicks=0;
+      startTick();
       setTimeout(()=>{ dragMoved=false; viewMoved=false; },0);
     }
     svg.addEventListener('pointerup', endPointer);
@@ -539,11 +634,11 @@
     svg.addEventListener('click', ev => { if (ev.target===svg && !viewMoved) clearSelection(); });
     svg.addEventListener('wheel', ev => {
       ev.preventDefault();
-      const unit = ev.deltaMode===1 ? 16 : ev.deltaMode===2 ? svg.getBoundingClientRect().height : 1;
+      const unit = ev.deltaMode===1 ? 16 : ev.deltaMode===2 ? svgBox().height : 1;
       zoomAt(ev.clientX, ev.clientY, view.k*Math.exp(-ev.deltaY*unit*0.0016));
     }, {passive:false});
     function canvasCenter() {
-      const r=svg.getBoundingClientRect();
+      const r=svgBox();
       return {x:r.left+r.width/2, y:r.top+r.height/2};
     }
     document.getElementById('zoomIn').addEventListener('click', () => { const c=canvasCenter(); zoomAt(c.x, c.y, view.k*1.3); });
@@ -551,44 +646,56 @@
     document.getElementById('zoomFit').addEventListener('click', fitView);
     function updatePositions() {
       for (const e of edgeEls) {
-        const a=nodes.get(e.a), b=nodes.get(e.b);
-        e.el.setAttribute('x1',a.x); e.el.setAttribute('y1',a.y);
-        e.el.setAttribute('x2',b.x); e.el.setAttribute('y2',b.y);
+        const a=e.an, b=e.bn;
+        e.el.setAttribute('x1',a.x.toFixed(2)); e.el.setAttribute('y1',a.y.toFixed(2));
+        e.el.setAttribute('x2',b.x.toFixed(2)); e.el.setAttribute('y2',b.y.toFixed(2));
       }
-      for (const [name,g] of nodeEls) {
-        const n=nodes.get(name); g.setAttribute('transform',`translate(${n.x} ${n.y})`);
+      for (const n of nodeList) {
+        n.el.setAttribute('transform',`translate(${n.x.toFixed(2)} ${n.y.toFixed(2)})`);
       }
     }
+    // Resume the layout loop; a no-op when it is already running.
+    function startTick() {
+      if (!raf) raf=requestAnimationFrame(tick);
+    }
+    function stopTick() {
+      cancelAnimationFrame(raf); raf=0;
+    }
     function tick() {
-      if (!dragging) {
-        // A lightweight force layout: spring links, node repulsion, and gentle centring.
-        const arr=[...nodes.values()];
-        const compact=width<=560;
-        for (let i=0;i<arr.length;i++) {
-          const a=arr[i];
-          for (let j=i+1;j<arr.length;j++) {
-            const b=arr[j], dx=b.x-a.x, dy=b.y-a.y;
-            const d2=dx*dx+dy*dy+1, d=Math.sqrt(d2);
-            const min=a.r+b.r+25;
-            const force=Math.min(compact ? 2 : 1.6, (compact ? 2400 : 1500)/d2) * (d<min ? 1.7 : .42);
-            const fx=dx/d*force, fy=dy/d*force;
-            a.vx-=fx; a.vy-=fy; b.vx+=fx; b.vy+=fy;
-          }
+      raf=0;
+      // While a node is dragged, moveNode() positions it directly; no physics needed.
+      if (dragging) return;
+      // A lightweight force layout: spring links, node repulsion, and gentle centring.
+      const arr=nodeList;
+      const compact=width<=560;
+      // Cool the forces down after the initial unfold so the layout converges and the loop can stop.
+      const cool = Math.max(0, 1 - Math.max(0, coolTicks - HEAT_TICKS) / COOL_TICKS);
+      for (let i=0;i<arr.length;i++) {
+        const a=arr[i];
+        for (let j=i+1;j<arr.length;j++) {
+          const b=arr[j], dx=b.x-a.x, dy=b.y-a.y;
+          const d2=dx*dx+dy*dy+1, d=Math.sqrt(d2);
+          const min=a.r+b.r+25;
+          const force=Math.min(compact ? 2 : 1.6, (compact ? 2400 : 1500)/d2) * (d<min ? 1.7 : .42) * cool;
+          const fx=dx/d*force, fy=dy/d*force;
+          a.vx-=fx; a.vy-=fy; b.vx+=fx; b.vy+=fy;
         }
-        for (const [aName,bName] of pairs) {
-          const a=nodes.get(aName), b=nodes.get(bName), dx=b.x-a.x, dy=b.y-a.y;
-          const d=Math.hypot(dx,dy)||1, target=compact ? 150 : 125;
-          const f=(d-target)*.0019;
-          a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f;
-        }
-        // Discourage avoidable edge crossings while the force layout settles.
-        for (let i=0;i<pairs.length;i++) {
-          const [aName,bName]=pairs[i], a=nodes.get(aName), b=nodes.get(bName);
+      }
+      for (let i=0;i<edgeEls.length;i++) {
+        const a=edgeEls[i].an, b=edgeEls[i].bn, dx=b.x-a.x, dy=b.y-a.y;
+        const d=Math.hypot(dx,dy)||1, target=compact ? 150 : 125;
+        const f=(d-target)*.0019*cool;
+        a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f;
+      }
+      // Discourage avoidable edge crossings while the force layout settles.
+      if (tickCount < CROSSING_TICKS) {
+        for (let i=0;i<edgeEls.length;i++) {
+          const ea=edgeEls[i], a=ea.an, b=ea.bn;
           const rx=b.x-a.x, ry=b.y-a.y;
-          for (let j=i+1;j<pairs.length;j++) {
-            const [cName,dName]=pairs[j];
-            if (aName===cName || aName===dName || bName===cName || bName===dName) continue;
-            const c=nodes.get(cName), d=nodes.get(dName);
+          for (let j=i+1;j<edgeEls.length;j++) {
+            const eb=edgeEls[j];
+            if (ea.a===eb.a || ea.a===eb.b || ea.b===eb.a || ea.b===eb.b) continue;
+            const c=eb.an, d=eb.bn;
             const sx=d.x-c.x, sy=d.y-c.y;
             const denominator=rx*sy-ry*sx;
             if (Math.abs(denominator)<1e-6) continue;
@@ -598,23 +705,29 @@
             if (t<=.03 || t>=.97 || u<=.03 || u>=.97) continue;
             const length=Math.hypot(rx,ry)||1;
             const sign=(i+j)%2 ? 1 : -1;
-            const fx=(-ry/length)*sign*.08, fy=(rx/length)*sign*.08;
+            const fx=(-ry/length)*sign*.08*cool, fy=(rx/length)*sign*.08*cool;
             a.vx-=fx*(1-t); a.vy-=fy*(1-t);
             b.vx-=fx*t; b.vy-=fy*t;
             c.vx+=fx*(1-u); c.vy+=fy*(1-u);
             d.vx+=fx*u; d.vy+=fy*u;
           }
         }
-        for (const n of arr) {
-          n.vx+=(width/2-n.x)*.0008; n.vy+=(height/2-n.y)*.0008;
-          n.vx*=.88; n.vy*=.88;
-          n.x+=n.vx; n.y+=n.vy;
-          const halfW=nodeHalfWidth(n.name,n.r), halfH=nodeHalfHeight(n.r);
-          n.x=Math.max(halfW+5,Math.min(width-halfW-5,n.x));
-          n.y=Math.max(halfH+5,Math.min(height-halfH-5,n.y));
-        }
       }
+      let energy=0;
+      for (const n of arr) {
+        n.vx+=(width/2-n.x)*.0008*cool; n.vy+=(height/2-n.y)*.0008*cool;
+        n.vx*=.88; n.vy*=.88;
+        n.x+=n.vx; n.y+=n.vy;
+        energy+=n.vx*n.vx+n.vy*n.vy;
+        const halfW=nodeHalfWidth(n.name,n.r), halfH=nodeHalfHeight(n.r);
+        n.x=Math.max(halfW+5,Math.min(width-halfW-5,n.x));
+        n.y=Math.max(halfH+5,Math.min(height-halfH-5,n.y));
+      }
+      tickCount++; coolTicks++;
+      if (settleTicks>0) settleTicks--;
       updatePositions();
+      // Settled: stop scheduling frames until something restarts the layout.
+      if (energy < ENERGY_STOP && settleTicks<=0) return;
       raf=requestAnimationFrame(tick);
     }
     function select(name) {
@@ -627,10 +740,14 @@
         const match=e.a===name||e.b===name;
         e.el.classList.toggle('focus',match); e.el.classList.toggle('dim',!match);
       }
-      const camp=campOf(name);
-      const crossCount=pairs.filter(p=>p.includes(name) && isCross(p[0],p[1])).length;
-      const quip=quipFor(related.length, crossCount);
-      detail.innerHTML=`<div class="label">SELECTED CHARACTER</div><strong>${escapeHtml(name)}</strong><p><span class="camp-pill ${camp}">${campLabel(camp)}</span> 共有 <b>${related.length}</b> 條連線${crossCount?`，其中 ${crossCount} 條跨界`:''}：${related.map(escapeHtml).join('、') || '暫無連線'}</p><div class="quip">${escapeHtml(quip)}</div>`;
+      const gender=genderOf(name);
+      const differentCount=pairs.filter(p=>p.includes(name) && isDifferentGender(p[0],p[1])).length;
+      const unknownCount=pairs.filter(p=>p.includes(name) && hasUnknownGender(p[0],p[1])).length;
+      const descriptors=[];
+      if (differentCount) descriptors.push(`${differentCount} 條不同性別`);
+      if (unknownCount) descriptors.push(`${unknownCount} 條含未知性別`);
+      const quip=quipFor(related.length, differentCount, unknownCount);
+      detail.innerHTML=`<div class="label">已選角色</div><strong>${escapeHtml(name)}</strong><p><span class="gender-pill ${gender}">${genderLabel(gender)}</span> 共有 <b>${related.length}</b> 條連線${descriptors.length?`（${descriptors.join('、')}）`:''}：${related.map(escapeHtml).join('、') || '暫無連線'}</p><div class="quip">${escapeHtml(quip)}</div>`;
       [...connections.children].forEach(btn=>btn.classList.toggle('active',btn.dataset.pair.includes(name)));
       syncRanking();
     }
@@ -638,7 +755,7 @@
       selected=null;
       for (const g of nodeEls.values()) g.classList.remove('selected','dim');
       for (const e of edgeEls) e.el.classList.remove('focus','dim');
-      detail.innerHTML='<div class="label">CURRENT SELECTION</div><strong>全員大亂鬥</strong><p>點擊圖中的任意角色，這裡便會列出他的關係網。</p>';
+      detail.innerHTML='<div class="label">目前選取</div><strong>全員大亂鬥</strong><p>點擊圖中的任意角色，這裡便會列出他的關係網。</p>';
       [...connections.children].forEach(btn=>btn.classList.remove('active'));
       syncRanking();
     }
@@ -647,10 +764,15 @@
       pairs.forEach(([a,b],i) => {
         const btn=document.createElement('button'); btn.type='button'; btn.className='connection'; btn.dataset.pair=`${a}|${b}`;
         const label=document.createElement('span'); label.className='conn-label';
-        const dotA=document.createElement('span'); dotA.className=`conn-dot ${campOf(a)}`; dotA.setAttribute('aria-hidden','true');
+        const dotA=document.createElement('span'); dotA.className=`conn-dot ${genderOf(a)}`; dotA.setAttribute('aria-hidden','true');
         const text=document.createElement('span'); text.textContent=`${a}  ×  ${b}`;
         label.append(dotA,text);
-        if (isCross(a,b)) { const tag=document.createElement('span'); tag.className='tag-cross'; tag.textContent='跨界'; label.append(tag); }
+        if (isDifferentGender(a,b)) {
+          const tag=document.createElement('span');
+          tag.className='tag-gender';
+          tag.textContent='不同性別';
+          label.append(tag);
+        }
         const number=document.createElement('small'); number.textContent=`#${String(i+1).padStart(2,'0')}`;
         btn.append(label,number); btn.addEventListener('click',()=>select(a)); connections.appendChild(btn);
       });
@@ -659,14 +781,14 @@
       const list = document.getElementById('ranking');
       list.replaceChildren();
       const ranked = names
-        .filter(n => degree[n] >= 3)
+        .filter(n => degree[n] >= 4)
         .sort((a,b) => degree[b]-degree[a] || a.localeCompare(b,'zh-Hant'));
       ranked.forEach((name,i) => {
         const li = document.createElement('li');
         const btn = document.createElement('button');
         btn.type='button'; btn.className='rank-row'; btn.dataset.name=name;
         const num=document.createElement('span'); num.className='rank-num'; num.textContent=String(i+1);
-        const dot=document.createElement('span'); dot.className=`conn-dot ${campOf(name)}`; dot.setAttribute('aria-hidden','true');
+        const dot=document.createElement('span'); dot.className=`conn-dot ${genderOf(name)}`; dot.setAttribute('aria-hidden','true');
         const label=document.createElement('span'); label.className='rank-name'; label.textContent=name;
         const degEl=document.createElement('span'); degEl.className='rank-deg'; degEl.textContent=`${degree[name]} 條`;
         btn.append(num,dot,label,degEl);
@@ -688,14 +810,14 @@
       if (!q && !selected) clearSelection();
     });
     document.getElementById('clear').addEventListener('click',()=>{search.value='';clearSelection();});
-    document.getElementById('reset').addEventListener('click',()=>{cancelAnimationFrame(raf);seedNodes();build();fitView();clearSelection();search.value='';});
+    document.getElementById('reset').addEventListener('click',()=>{stopTick();seedNodes();build();fitView();clearSelection();search.value='';});
     let lastW=0, lastH=0;
     window.addEventListener('resize',()=>{
       const r=canvas.getBoundingClientRect();
       // Ignore mobile URL-bar show/hide jitter so the layout keeps its state.
       if (Math.abs(r.width-lastW)<2 && Math.abs(r.height-lastH)<80) return;
       lastW=r.width; lastH=r.height;
-      cancelAnimationFrame(raf); seedNodes(); build(); applyView();
+      stopTick(); seedNodes(); build(); applyView();
       if (selected) select(selected);
     });
 
@@ -713,6 +835,46 @@
     } catch (e) {}
     rankingToggle.addEventListener('click', () => {
       setRankingOpen(rankingToggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    const legendToggle = document.getElementById('legendToggle');
+    const legend = document.getElementById('legend');
+    const legendEye = '<svg class="zoom-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>';
+    const legendEyeOff = '<svg class="zoom-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17.4 17.4 0 0 1-3.1 3.8"></path><path d="M6.7 6.7C3.9 8.5 2.5 12 2.5 12s3.5 6 9.5 6a10.7 10.7 0 0 0 2-.2"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>';
+    function setLegendOpen(open) {
+      legendToggle.setAttribute('aria-expanded', String(open));
+      legendToggle.setAttribute('aria-label', open ? '隱藏圖例' : '顯示圖例');
+      legendToggle.title = open ? '隱藏圖例' : '顯示圖例';
+      legendToggle.innerHTML = open ? legendEye : legendEyeOff;
+      legend.hidden = !open;
+    }
+    legendToggle.addEventListener('click', () => {
+      setLegendOpen(legendToggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    const disclaimer = document.getElementById('disclaimer');
+    const skipDisclaimer = document.getElementById('skipDisclaimer');
+    const disclaimerKey = 'idv-cp-disclaimer-dismissed';
+    let showDisclaimer = true;
+    try {
+      showDisclaimer = localStorage.getItem(disclaimerKey) !== '1';
+    } catch (error) {
+      console.warn('Unable to read the disclaimer preference from localStorage.', error);
+    }
+    if (showDisclaimer) disclaimer.showModal();
+    disclaimer.addEventListener('cancel', event => event.preventDefault());
+    document.getElementById('acceptDisclaimer').addEventListener('click', () => {
+      if (skipDisclaimer.checked) {
+        try {
+          localStorage.setItem(disclaimerKey, '1');
+        } catch (error) {
+          console.warn('Unable to save the disclaimer preference to localStorage.', error);
+        }
+      }
+      disclaimer.close();
+    });
+    document.getElementById('declineDisclaimer').addEventListener('click', () => {
+      window.history.back();
     });
 
     seedNodes(); build(); applyView();

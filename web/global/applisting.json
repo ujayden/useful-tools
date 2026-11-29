@@ -29,6 +29,11 @@
                     "name": "IdentityV CP Network",
                     "description": "An unofficial interactive network of IdentityV character relationships and CP pairings.",
                     "url": "web/idv-cp-network"
+                },
+                {
+                    "name": "IdentityV CP Network (Basic)",
+                    "description": "A basic version of the unofficial interactive IdentityV CP network.",
+                    "url": "web/idv-cp-network-basic"
                 }
             ]
         },
