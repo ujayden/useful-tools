@@ -8,14 +8,14 @@
   <link rel="canonical" href="https://tools.ujayden.com/web/idv-cp-network" />
 
   <!-- SEO / 分享摘要 -->
-  <meta name="description" content="第五人格非官方 CP 關係圖：26 個角色、26 條配對、5 條跨界連線。E − V + 1 = 1，本圖出現了第一個迴圈——三角戀已經出現了。" />
+  <meta name="description" content="第五人格非官方 CP 關係圖：37 個角色、42 條配對、13 條跨界連線。E − V + 1 = 6，本圖有 6 個獨立迴圈——三角戀已經擋不住了。" />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph（純文字分享卡片，不帶圖片） -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="第五人格・多元 CP 關係網" />
+  <meta property="og:site_name" content="Web Tools Directory" />
   <meta property="og:title" content="第五人格・多元 CP 關係網" />
-  <meta property="og:description" content="26 個角色、26 條配對、5 條跨界連線。E − V + 1 = 1，本圖出現了第一個迴圈——三角戀已經出現了。" />
+  <meta property="og:description" content="37 個角色、42 條配對、13 條跨界連線。E − V + 1 = 6，本圖有 6 個獨立迴圈——三角戀已經擋不住了。" />
   <meta property="og:url" content="https://tools.ujayden.com/web/idv-cp-network" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:locale:alternate" content="zh_HK" />
@@ -23,7 +23,7 @@
   <!-- X / Twitter（summary = 純文字卡片） -->
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="第五人格・多元 CP 關係網" />
-  <meta name="twitter:description" content="26 個角色、26 條配對、5 條跨界連線。E − V + 1 = 1，本圖出現了第一個迴圈——三角戀已經出現了。" />
+  <meta name="twitter:description" content="37 個角色、42 條配對、13 條跨界連線。E − V + 1 = 6，本圖有 6 個獨立迴圈——三角戀已經擋不住了。" />
 
   <style>
     :root {
@@ -114,6 +114,7 @@
     .side-card { padding:18px; min-width:0; width:100%; overflow:hidden; }
     .side-card h2 { margin:0 0 6px; font-size:16px; }
     .side-intro { color:#ababb3; font-size:12px; line-height:1.65; margin:0 0 16px; }
+    .side-note { color:#8f8f97; font-size:10.5px; line-height:1.6; margin:-8px 0 16px; }
     .detail { padding:13px; border:1px solid var(--border); border-radius:8px; background:rgba(17,17,19,.65); margin-bottom:16px; }
     .detail .label { color:#a9a9b1; font-size:10px; letter-spacing:.12em; font-weight:800; }
     .detail strong { display:block; font-size:17px; margin:7px 0 5px; }
@@ -165,7 +166,7 @@
       .toolbar { align-items:flex-start; flex-direction:column; }
       .toolbar-right { width:100%; }
       input { flex:1; width:auto; }
-      .canvas-wrap { min-height:440px; height:58vh; }
+      .canvas-wrap { min-height:760px; height:82vh; }
       .side-col { display:flex; flex-direction:column; align-items:stretch; }
       .side-card { width:100%; }
       .legend { left:8px; bottom:8px; gap:6px 10px; }
@@ -227,6 +228,7 @@
         <section class="side-card">
           <h2>關係檢視器</h2>
           <p class="side-intro">選擇任意角色，查看與他／她相連的所有角色。網絡是無方向關係，沒有主 CP 或副 CP 之分。</p>
+          <p class="side-note">註：小丑（監管者）與哭泣小丑（求生者）為同一人，本圖統一按監管者身分計算陣營與跨界線。</p>
           <div class="detail" id="detail">
             <div class="label">CURRENT SELECTION</div>
             <strong>全員大亂鬥</strong>
@@ -267,7 +269,16 @@
       ["畫家", "郵差"], ["隱士", "囚徒"], ["囚徒", "畫家"], ["機械師", "囚徒"],
       ["入殮師", "郵差"], ["入殮師", "調香師"], ["入殮師", "攝影師"],
       ["小說家", "記者"], ["小說家", "勘探員"], ["小說家", "作曲家"],
-      ["昆蟲學者", "記者"]
+      ["昆蟲學者", "記者"],
+      // 追加：與主網絡相連的配對。紅蝶、慈善家、氣象學家、弓箭手等孤立配對因未接上主網絡而暫不收錄。
+      ["傑克", "醫生"], ["園丁", "醫生"], ["傭兵", "醫生"], ["傭兵", "園丁"],
+      ["黃衣之主", "祭司"],
+      ["宿傘之魂", "入殮師"],
+      ["孽蜥", "勘探員"], ["勘探員", "作曲家"], ["勘探員", "雜技演員"],
+      ["守墓人", "囚徒"],
+      ["小說家", "出版編輯"],
+      ["小丑", "前鋒"],
+      ["雜技演員", "舞女"], ["小丑", "舞女"], ["雜技演員", "小丑"], ["蜘蛛", "雜技演員"]
     ];
 
     const svg = document.getElementById('graph');
@@ -279,20 +290,22 @@
     const detail = document.getElementById('detail');
     const connections = document.getElementById('connections');
     const NS = 'http://www.w3.org/2000/svg';
-    // 陣營資料取自 index.html 的 CHARACTERS：四位監管者，其餘皆為求生者。
-    const HUNTERS = new Set(['傑克', '黃衣之主', '隱士', '攝影師']);
+    // 陣營資料取自 index.html 的 CHARACTERS；以下八位為監管者，其餘皆為求生者。
+    // 小丑（監管者）與哭泣小丑（求生者）是同一人，本圖統一按監管者計算陣營。
+    const HUNTERS = new Set(['傑克', '黃衣之主', '隱士', '攝影師', '宿傘之魂', '孽蜥', '小丑', '蜘蛛']);
     const campOf = (name) => (HUNTERS.has(name) ? 'hunter' : 'survivor');
     const campLabel = (camp) => (camp === 'hunter' ? '監管者' : '求生者');
     const isCross = (a, b) => campOf(a) !== campOf(b);
-    // 角色評語沿用 index.html 的 quipFor()，依連線數與是否跨界給出吐槽。
-    function quipFor(deg, survivors, hunters) {
-      const mixed = survivors > 0 && hunters > 0;
+    // 角色評語沿用 index.html 的 quipFor()，依連線數與是否有跨界線給出吐槽。
+    // cross = 與所選角色相連、且跨陣營的線數。
+    function quipFor(deg, cross) {
+      const mixed = cross > 0;
       if (deg >= 4) return mixed
-        ? '本圖海王：四條線、兩邊陣營，時間管理大師。'
-        : '四條線全在自家陣營，內銷王，一條都沒漏到對面。';
+        ? `本圖海王：${deg} 條線、${cross} 條跨界，時間管理大師。`
+        : `${deg} 條線全在自家陣營，內銷王，一條都沒漏到對面。`;
       if (deg === 3) return mixed ? '三線並行又跨界，官方看了都頭痛。' : '三線並行，純同陣營內銷，安全。';
-      if (deg === 2) return mixed ? '雙線經營，一條在對面，請注意安全。' : '雙線經營，產能穩定。';
-      return '目前只有一條線。不是沒人愛，是資料還沒補。';
+      if (deg === 2) return mixed ? (cross === deg ? '雙線經營，兩條都在對面，心臟很大顆。' : '雙線經營，一條在對面，請注意安全。') : '雙線經營，產能穩定。';
+      return mixed ? '目前只有一條線，還在對面。這條線很勇。' : '目前只有一條線。不是沒人愛，是資料還沒補。';
     }
     const names = [...new Set(pairs.flat())].sort((a,b) => a.localeCompare(b, 'zh-Hant'));
     const degree = Object.fromEntries(names.map(n => [n, pairs.filter(p => p.includes(n)).length]));
@@ -307,7 +320,7 @@
     const treeNote = document.getElementById('treeNote');
     treeNote.innerHTML = cycleRank === 0
       ? `結構檢查：<b>${names.length}</b> 個節點、<b>${pairs.length}</b> 條邊，E − V + 1 = 0，以圖論來說這是一棵樹，所以本圖暫時沒有三角戀——暫時。`
-      : `結構檢查：E − V + 1 = <b>${cycleRank}</b>，本圖有 ${cycleRank} 個獨立迴圈——三角戀已經出現了。`;
+      : `結構檢查：<b>${names.length}</b> 個節點、<b>${pairs.length}</b> 條邊，E − V + 1 = <b>${cycleRank}</b>，本圖有 ${cycleRank} 個獨立迴圈——三角戀已經擋不住了。`;
 
     const nodes = new Map();
     const edgeEls = [];
@@ -336,17 +349,21 @@
       width = Math.max(320, r.width); height = Math.max(420, r.height);
       svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     }
+    function nodeHalfWidth(name, radius) { return Math.max(radius, name.length*6.4+4); }
+    function nodeHalfHeight(radius) { return Math.max(radius, 11); }
     function seedNodes() {
       size();
       nodes.clear();
       // Put the most connected characters nearer the centre, with a deterministic spiral for readability.
       const ordered = [...names].sort((a,b) => degree[b]-degree[a] || a.localeCompare(b,'zh-Hant'));
-      const cx=width/2, cy=height/2, base=Math.min(width,height)*.34;
+      const cx=width/2, cy=height/2;
+      const baseX=Math.min(width,height)*.34;
+      const baseY=width<=560 ? height*.34 : baseX;
       ordered.forEach((name,i) => {
         const angle = i * 2.399963229728653 - Math.PI/2;
-        const radius = base * Math.sqrt((i+.35)/ordered.length);
+        const radius = Math.sqrt((i+.35)/ordered.length);
         nodes.set(name, {
-          name, x:cx + Math.cos(angle)*radius, y:cy + Math.sin(angle)*radius,
+          name, x:cx + Math.cos(angle)*baseX*radius, y:cy + Math.sin(angle)*baseY*radius,
           vx:0, vy:0, fx:null, fy:null, r: Math.min(25, 16 + degree[name]*1.45)
         });
       });
@@ -395,7 +412,7 @@
     function contentBounds() {
       let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
       for (const [name,n] of nodes) {
-        const halfW=Math.max(n.r, name.length*6.4+4), halfH=Math.max(n.r, 11);
+        const halfW=nodeHalfWidth(name,n.r), halfH=nodeHalfHeight(n.r);
         if (n.x-halfW<minX) minX=n.x-halfW;
         if (n.y-halfH<minY) minY=n.y-halfH;
         if (n.x+halfW>maxX) maxX=n.x+halfW;
@@ -453,8 +470,9 @@
       if (!dragging) return;
       const p=graphPoint(ev), n=nodes.get(dragging.name);
       if (!dragMoved && Math.hypot(ev.clientX-dragging.sx, ev.clientY-dragging.sy)>3) dragMoved=true;
-      n.x=Math.max(n.r,Math.min(width-n.r,p.x+dragging.dx));
-      n.y=Math.max(n.r,Math.min(height-n.r,p.y+dragging.dy));
+      const halfW=nodeHalfWidth(n.name,n.r), halfH=nodeHalfHeight(n.r);
+      n.x=Math.max(halfW,Math.min(width-halfW,p.x+dragging.dx));
+      n.y=Math.max(halfH,Math.min(height-halfH,p.y+dragging.dy));
       n.vx=0; n.vy=0;
       updatePositions();
     }
@@ -545,29 +563,55 @@
       if (!dragging) {
         // A lightweight force layout: spring links, node repulsion, and gentle centring.
         const arr=[...nodes.values()];
+        const compact=width<=560;
         for (let i=0;i<arr.length;i++) {
           const a=arr[i];
           for (let j=i+1;j<arr.length;j++) {
             const b=arr[j], dx=b.x-a.x, dy=b.y-a.y;
             const d2=dx*dx+dy*dy+1, d=Math.sqrt(d2);
             const min=a.r+b.r+25;
-            const force=Math.min(1.6, 1500/d2) * (d<min ? 1.7 : .42);
+            const force=Math.min(compact ? 2 : 1.6, (compact ? 2400 : 1500)/d2) * (d<min ? 1.7 : .42);
             const fx=dx/d*force, fy=dy/d*force;
             a.vx-=fx; a.vy-=fy; b.vx+=fx; b.vy+=fy;
           }
         }
         for (const [aName,bName] of pairs) {
           const a=nodes.get(aName), b=nodes.get(bName), dx=b.x-a.x, dy=b.y-a.y;
-          const d=Math.hypot(dx,dy)||1, target=125;
+          const d=Math.hypot(dx,dy)||1, target=compact ? 150 : 125;
           const f=(d-target)*.0019;
           a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f;
+        }
+        // Discourage avoidable edge crossings while the force layout settles.
+        for (let i=0;i<pairs.length;i++) {
+          const [aName,bName]=pairs[i], a=nodes.get(aName), b=nodes.get(bName);
+          const rx=b.x-a.x, ry=b.y-a.y;
+          for (let j=i+1;j<pairs.length;j++) {
+            const [cName,dName]=pairs[j];
+            if (aName===cName || aName===dName || bName===cName || bName===dName) continue;
+            const c=nodes.get(cName), d=nodes.get(dName);
+            const sx=d.x-c.x, sy=d.y-c.y;
+            const denominator=rx*sy-ry*sx;
+            if (Math.abs(denominator)<1e-6) continue;
+            const qx=c.x-a.x, qy=c.y-a.y;
+            const t=(qx*sy-qy*sx)/denominator;
+            const u=(qx*ry-qy*rx)/denominator;
+            if (t<=.03 || t>=.97 || u<=.03 || u>=.97) continue;
+            const length=Math.hypot(rx,ry)||1;
+            const sign=(i+j)%2 ? 1 : -1;
+            const fx=(-ry/length)*sign*.08, fy=(rx/length)*sign*.08;
+            a.vx-=fx*(1-t); a.vy-=fy*(1-t);
+            b.vx-=fx*t; b.vy-=fy*t;
+            c.vx+=fx*(1-u); c.vy+=fy*(1-u);
+            d.vx+=fx*u; d.vy+=fy*u;
+          }
         }
         for (const n of arr) {
           n.vx+=(width/2-n.x)*.0008; n.vy+=(height/2-n.y)*.0008;
           n.vx*=.88; n.vy*=.88;
           n.x+=n.vx; n.y+=n.vy;
-          n.x=Math.max(n.r+5,Math.min(width-n.r-5,n.x));
-          n.y=Math.max(n.r+5,Math.min(height-n.r-5,n.y));
+          const halfW=nodeHalfWidth(n.name,n.r), halfH=nodeHalfHeight(n.r);
+          n.x=Math.max(halfW+5,Math.min(width-halfW-5,n.x));
+          n.y=Math.max(halfH+5,Math.min(height-halfH-5,n.y));
         }
       }
       updatePositions();
@@ -585,9 +629,7 @@
       }
       const camp=campOf(name);
       const crossCount=pairs.filter(p=>p.includes(name) && isCross(p[0],p[1])).length;
-      const hunters=related.filter(n=>campOf(n)==='hunter').length;
-      const survivors=related.length-hunters;
-      const quip=quipFor(related.length, survivors, hunters);
+      const quip=quipFor(related.length, crossCount);
       detail.innerHTML=`<div class="label">SELECTED CHARACTER</div><strong>${escapeHtml(name)}</strong><p><span class="camp-pill ${camp}">${campLabel(camp)}</span> 共有 <b>${related.length}</b> 條連線${crossCount?`，其中 ${crossCount} 條跨界`:''}：${related.map(escapeHtml).join('、') || '暫無連線'}</p><div class="quip">${escapeHtml(quip)}</div>`;
       [...connections.children].forEach(btn=>btn.classList.toggle('active',btn.dataset.pair.includes(name)));
       syncRanking();
