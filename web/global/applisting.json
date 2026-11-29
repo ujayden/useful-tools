@@ -24,6 +24,11 @@
                     "name": "Stupid IdentityV Teammate Emulator",
                     "description": "A tool to help you simulate a stupid teammate in IdentityV, just for fun.",
                     "url": "web/stupidteammate.html"
+                },
+                {
+                    "name": "IdentityV CP Network",
+                    "description": "An unofficial interactive network of IdentityV character relationships and CP pairings.",
+                    "url": "web/idv-cp-network"
                 }
             ]
         },
